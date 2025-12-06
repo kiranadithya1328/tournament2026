@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Premium Tournament Registration</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <!-- EmailJS SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <style>
+         :root {
+            --bg: #050816;
+            --card: #0b1020;
+            --accent: #4f46e5;
+            --accent-soft: rgba(79, 70, 229, 0.1);
+            --accent-gradient: linear-gradient(135deg, #6366f1, #22d3ee);
+            --text: #f9fafb;
+            --muted: #9ca3af;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --border-subtle: rgba(148, 163, 184, 0.25);
+            --radius-lg: 24px;
+            --shadow-soft: 0 32px 80px rgba(15, 23, 42, 0.6);
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: radial-gradient(circle at top, #1d2538 0, #020617 55%, #000 100%);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+        
+        .form-container {
+            width: 100%;
+            max-width: 520px;
+        }
+        
+        .form-card {
+            background: radial-gradient(circle at top left, rgba(79, 70, 229, 0.16), transparent 55%), radial-gradient(circle at bottom right, rgba(14, 165, 233, 0.16), transparent 55%), linear-gradient(135deg, #020617, #020617);
+            border-radius: var(--radius-lg);
+            padding: 40px;
+            border: 1px solid var(--border-subtle);
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-soft);
+        }
+        
+        .form-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            mix-blend-mode: screen;
+            opacity: 0.6;
+        }
+        
+        .form-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 32px;
+            gap: 16px;
+        }
+        
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.5);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted);
+        }
+        
+        .badge-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: var(--accent-gradient);
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.7);
+        }
+        
+        .form-title-block h1 {
+            font-size: 28px;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            margin-bottom: 4px;
+            line-height: 1.2;
+        }
+        
+        .form-title-block p {
+            font-size: 14px;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+        /* Logo area */
+        
+        .logo-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.5);
+            background: rgba(15, 23, 42, 0.9);
+        }
+        
+        .logo-circle {
+            width: 36px;
+            height: 36px;
+            border-radius: 999px;
+            background: radial-gradient(circle at 30% 30%, #e5e7eb, #646cff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #020617;
+            font-size: 16px;
+            overflow: hidden;
+        }
+        
+        .logo-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        
+        .logo-text {
+            display: flex;
+            flex-direction: column;
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.25;
+        }
+        
+        .logo-text span:first-child {
+            font-size: 13px;
+            color: #e5e7eb;
+            font-weight: 500;
+        }
+        
+        form {
+            margin-top: 8px;
+        }
+        
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        
+        @media (max-width: 600px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+        }
+        
+        .field {
+            margin-bottom: 20px;
+        }
+        
+        .field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 500;
+            color: #e5e7eb;
+            margin-bottom: 6px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+        
+        .field small {
+            display: block;
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+        
+        .input-shell {
+            position: relative;
+        }
+        
+        .input-shell input,
+        .input-shell select {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.9);
+            border-radius: 12px;
+            border: 1px solid rgba(148, 163, 184, 0.6);
+            padding: 12px 16px;
+            color: var(--text);
+            font-size: 14px;
+            outline: none;
+            transition: all 0.2s ease;
+            appearance: none;
+        }
+        
+        .input-shell input:hover,
+        .input-shell select:hover {
+            border-color: rgba(129, 140, 248, 0.9);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.15);
+        }
+        
+        .input-shell input:focus,
+        .input-shell select:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+            background: rgba(15, 23, 42, 1);
+        }
+        
+        .input-shell select {
+            padding-right: 40px;
+            cursor: pointer;
+        }
+        
+        .select-chevron {
+            position: absolute;
+            inset-block: 0;
+            right: 16px;
+            display: flex;
+            align-items: center;
+            pointer-events: none;
+            font-size: 14px;
+            color: var(--muted);
+        }
+        
+        .pill-group {
+            display: inline-flex;
+            background: rgba(15, 23, 42, 0.8);
+            border-radius: 999px;
+            padding: 4px;
+            border: 1px solid rgba(148, 163, 184, 0.5);
+            gap: 4px;
+        }
+        
+        .pill-option {
+            position: relative;
+        }
+        
+        .pill-option input[type="radio"] {
+            display: none;
+        }
+        
+        .pill-label {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 80px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            color: var(--muted);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+        }
+        
+        .pill-option input[type="radio"]:checked+.pill-label {
+            background: var(--accent-gradient);
+            color: #020617;
+            box-shadow: 0 12px 30px rgba(79, 70, 229, 0.55);
+            transform: translateY(-1px);
+        }
+        
+        .footer-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 12px;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        
+        .notice {
+            font-size: 12px;
+            color: var(--muted);
+            max-width: 320px;
+            line-height: 1.5;
+        }
+        
+        .notice strong {
+            color: #e5e7eb;
+            font-weight: 500;
+        }
+        
+        button[type="submit"] {
+            border: none;
+            border-radius: 12px;
+            padding: 14px 28px;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            cursor: pointer;
+            color: #020617;
+            background-image: var(--accent-gradient);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 16px 40px rgba(79, 70, 229, 0.6);
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            width: 100%;
+            margin-top: 8px;
+        }
+        
+        button[type="submit"]:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.05);
+            box-shadow: 0 24px 50px rgba(79, 70, 229, 0.8);
+        }
+        
+        button[type="submit"]:active {
+            transform: translateY(0);
+            box-shadow: 0 12px 30px rgba(79, 70, 229, 0.7);
+        }
+        
+        button[type="submit"].loading {
+            opacity: 0.85;
+            cursor: wait;
+        }
+        
+        .loader {
+            width: 16px;
+            height: 16px;
+            border-radius: 999px;
+            border: 2px solid rgba(15, 23, 42, 0.22);
+            border-top-color: #020617;
+            animation: spin 0.75s linear infinite;
+        }
+        
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        
+        .status {
+            margin-top: 16px;
+            font-size: 13px;
+            min-height: 20px;
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        
+        .status.ok {
+            color: var(--success);
+            background: rgba(34, 197, 94, 0.15);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+        
+        .status.err {
+            color: var(--danger);
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        
+        @media (max-width: 600px) {
+            body {
+                padding: 16px;
+            }
+            .form-card {
+                padding: 28px 24px;
+            }
+            .form-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 20px;
+                text-align: center;
+            }
+            .logo-wrap {
+                justify-content: center;
+            }
+            .form-title-block h1 {
+                font-size: 24px;
+            }
+            button[type="submit"] {
+                padding: 16px 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="form-container">
+        <section class="form-card">
+            <header class="form-header">
+                <div class="form-title-block">
+                    <div class="badge">
+                        <span class="badge-dot"></span>
+                        <span>Register Now</span>
+                    </div>
+                    <h1>Player Registration</h1>
+                    <p>Secure your slot for the upcoming tournament.</p>
+                </div>
+                <div class="logo-wrap">
+                    <div class="logo-circle">
+                        <!-- Replace with your logo: <img src="logo.png" alt="Club Logo" /> -->
+                        DK
+                    </div>
+                    <div class="logo-text">
+                        <span>DK's Badminton Club</span>
+                        <span>Tournament-2026</span>
+                    </div>
+                </div>
+            </header>
+
+            <form id="registrationForm">
+                <div class="grid-2">
+                    <div class="field">
+                        <label for="name">Full Name</label>
+                        <div class="input-shell">
+                            <input type="text" id="name" name="name" placeholder="Enter your full name" required />
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="email">Email Address</label>
+                        <div class="input-shell">
+                            <input type="email" id="email" name="email" placeholder="yourname@example.com" required />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="field">
+                        <label for="phone">Phone Number</label>
+                        <div class="input-shell">
+                            <input type="tel" id="phone" name="phone" placeholder="+91 XXXXX XXXXX" required />
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="dob">Date of Birth</label>
+                        <div class="input-shell">
+                            <input type="date" id="dob" name="dob" required />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="field">
+                        <label>Gender</label>
+                        <div class="pill-group">
+                            <div class="pill-option">
+                                <input type="radio" id="gender_male" name="gender" value="Male" required />
+                                <label class="pill-label" for="gender_male">Male</label>
+                            </div>
+                            <div class="pill-option">
+                                <input type="radio" id="gender_female" name="gender" value="Female" />
+                                <label class="pill-label" for="gender_female">Female</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="category">Category</label>
+                        <div class="input-shell">
+                            <select id="category" name="category" required>
+                <option value="" disabled selected>Select category</option>
+                <option value="Singles">Singles</option>
+                <option value="Doubles">Doubles</option>
+              </select>
+                            <span class="select-chevron">▾</span>
+                        </div>
+                        <small>Required for tournament bracket placement</small>
+                    </div>
+                </div>
+
+                <div class="footer-row">
+                    <p class="notice">
+
+                    </p>
+                </div>
+
+                <button type="submit" id="submitBtn">
+          <span class="btn-text">Confirm Registration</span>
+          <span class="loader" style="display: none;"></span>
+        </button>
+
+                <div id="status" class="status"></div>
+            </form>
+        </section>
+    </div>
+
+    <script>
+        // Initialize EmailJS - Replace with your keys
+        emailjs.init("cEHJudHjAHR8Ec0G5");
+
+        const form = document.getElementById("registrationForm");
+        const statusEl = document.getElementById("status");
+        const submitBtn = document.getElementById("submitBtn");
+        const btnText = submitBtn.querySelector(".btn-text");
+        const loader = submitBtn.querySelector(".loader");
+
+        const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyH_EFwlGaL_dIIIijWgUvncGy-ZuCwmrJfFL3wTEhMoVwElC8c4nBuRBGXB-A00OG7ng/exec"; // Your Apps Script URL
+        const EMAILJS_SERVICE_ID = "service_otvs8fc";
+        const EMAILJS_TEMPLATE_ID = "template_aah5xki";
+
+        form.addEventListener("submit", async(e) => {
+            e.preventDefault();
+            statusEl.textContent = "";
+            statusEl.className = "status";
+
+            submitBtn.classList.add("loading");
+            btnText.style.opacity = "0";
+            loader.style.display = "inline-block";
+            submitBtn.disabled = true;
+
+            const formData = new FormData(form);
+            const payload = {
+                name: formData.get("name").trim(),
+                email: formData.get("email").trim(),
+                phone: formData.get("phone").trim(),
+                dob: formData.get("dob"),
+                gender: formData.get("gender"),
+                category: formData.get("category"),
+            };
+
+            try {
+                // Send to Google Sheets
+                await fetch(APPS_SCRIPT_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(payload),
+                });
+
+                // Send confirmation email
+                await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, payload);
+
+                statusEl.textContent = "✅ Registration successful! Confirmation email sent.";
+                statusEl.className = "status ok";
+                form.reset();
+            } catch (error) {
+                console.error(error);
+                statusEl.textContent = "❌ Error occurred. Please try again.";
+                statusEl.className = "status err";
+            } finally {
+                submitBtn.classList.remove("loading");
+                btnText.style.opacity = "1";
+                loader.style.display = "none";
+                submitBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+
+</html>
